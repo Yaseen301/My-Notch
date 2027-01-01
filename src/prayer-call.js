@@ -1,6 +1,5 @@
-// Bundled fallback by Adam-synagda, CC0. https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
 const prayerSound=new URLSearchParams(location.search).get('prayerSound')
-const callAudio=new Audio(prayerSound||'prayer-call.ogg')
+const callAudio=new Audio(prayerSound||'prayer-call.mp3')
 const arabicPrayers=['الْفَجْرِ','','الظُّهْرِ','الْعَصْرِ','الْمَغْرِبِ','الْعِشَاءِ']
 let prayerCall=null
 

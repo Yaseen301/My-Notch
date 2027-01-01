@@ -49,7 +49,7 @@ card(`<h3>Prayer times</h3><small>Default · Cairo, Egypt. Set coordinates for y
 ${number('lat','Latitude',-89,89,'any')}${number('lon','Longitude',-180,180,'any')}
 <label class="row spread">Method<select data-opt="method">${Object.entries(methods).map(([k,l])=>`<option value="${k}" ${state.method===k?'selected':''}>${l}</option>`).join('')}</select></label>
 ${option('hanafi','Hanafi Asr')}${option('alert','Prayer reminders')}
-<div class="row spread"><label class="row">${prayerSound?'Call':'Adhan'} volume <input type="range" data-opt="adhanVolume" min="0" max="1" step=".01" value="${state.adhanVolume}"></label>${pill('previewCall','Preview call')}</div>`,'prayerOptions')+
+<div class="row spread"><label class="row">Call volume <input type="range" data-opt="adhanVolume" min="0" max="1" step=".01" value="${state.adhanVolume}"></label>${pill('previewCall','Preview call')}</div>`,'prayerOptions')+
 card(`<h3>Data & privacy</h3>${option('history','Clipboard history')}<small>Copied text, including sensitive items, stays in memory for this session.</small>${option('activity','Local AI activity')}<small>Read Codex and Claude Code logs locally for model counts and activity.</small>
 ${pill('clearExamples','Remove example tasks and events')}<div class="row spread">${pill('go:home','Back to Home')}${pill('quit','Quit Notch')}</div>`)
 actions.clearExamples=()=>{state.tasks=state.tasks.filter(t=>!t.example);state.events=state.events.filter(e=>!e.example);detail=-1;filter='';change();toast('Examples removed')}

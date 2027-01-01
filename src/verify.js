@@ -84,6 +84,7 @@ module.exports=async (win,api,dialog)=>{
     const capture=async name=>fs.writeFileSync(name+'.png',(await win.webContents.capturePage()).toPNG())
     await capture('call')
     const custom=fs.existsSync(path.join(require('electron').app.getPath('userData'),'PrayerCall.mp3'))
+    if(!custom)assert.ok(await js("callAudio.currentSrc.endsWith('/prayer-call.mp3')&&Math.abs(callAudio.duration-21.6555)<.1"))
     assert.deepEqual(await js(`[page,callAudio.volume,callAudio.currentTime>0,!callAudio.paused,callAudio.duration>0,callAudio.currentSrc.endsWith('/PrayerCall.mp3')]`),['prayerCall',.32,true,true,true,custom])
     console.log('Prayer sound',custom?'personal':'bundled',await js('callAudio.duration'),'seconds')
     await js("$('.answer').click()")
