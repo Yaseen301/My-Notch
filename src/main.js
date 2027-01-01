@@ -103,14 +103,8 @@ async function convert(files){
   known.add(filePath);return filePath
 }
 function monitor(on){
-  clearInterval(watch)
-  if(!on)return
-  let previous=clipboard.readText()
-  watch=setInterval(()=>{
-    const s=clipboard.readText()
-    if(s!==previous&&s.trim()&&s.length<=32000)send('clip',s)
-    previous=s
-  },650)
+  watch?.()
+  watch=on?require('./clipboard')(s=>send('clip',s)):null
 }
 let video
 function youtube(destination,bounds){
@@ -190,7 +184,7 @@ ipcMain.handle('call',(event,key,...args)=>{
 ipcMain.on('region',(_,a)=>{region=a})
 ipcMain.on('drag',(e,file)=>{if(known.has(file)&&fs.existsSync(file))e.sender.startDrag({file,icon:icon()})})
 app.on('second-instance',()=>show())
-app.on('before-quit',()=>{worker?.stdin.end();globalShortcut.unregisterAll()})
+app.on('before-quit',()=>{monitor(false);worker?.stdin.end();globalShortcut.unregisterAll()})
 app.whenReady().then(async()=>{
   app.setAppUserModelId('Notch.Desktop')
   win=new BrowserWindow({show:false,transparent:true,backgroundColor:'#00000000',frame:false,hasShadow:false,resizable:false,skipTaskbar:true,alwaysOnTop:true,webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false,autoplayPolicy:'no-user-gesture-required',spellcheck:false}})

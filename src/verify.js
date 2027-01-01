@@ -42,6 +42,40 @@ module.exports=async (win,api,dialog)=>{
     win.webContents.reload()
   })
   try{
+    const {PassThrough}=require('node:stream')
+    const readers=[],received=[]
+    const monitor=require('./clipboard')
+    const stop=monitor(text=>received.push(text),()=>{
+      const proc=new (require('node:events').EventEmitter)()
+      proc.stdin=new PassThrough()
+      proc.stdout=new PassThrough()
+      proc.kill=()=>{proc.stopped=true}
+      readers.push(proc)
+      return proc
+    },20)
+    for(let i=0;i<40&&readers.length<2;i++)await wait(10)
+    assert.equal(readers[0].stopped,true)
+    const reply=(reader,s)=>reader.stdout.write(JSON.stringify(s)+'\n')
+    reply(readers[0],'stale')
+    for(const s of [null,'   ','a'.repeat(32001),'عربي\nTest'])reply(readers[1],s)
+    stop()
+    reply(readers[1],'too late')
+    assert.deepEqual(received,['عربي\nTest'])
+    assert.equal(readers[1].stopped,true)
+    await js(`go('settings');const historyToggle=()=>{go('settings');$('[data-opt="history"]').click()}
+      if(state.history)historyToggle()
+      historyToggle();go('clips')`)
+    await wait(800)
+    assert.deepEqual(await js(`[state.history,page,JSON.parse(localStorage.notch).history]`),[true,'clips',true])
+    await js("historyToggle();go('clips');$('[data-a=enableClips]').click()")
+    await reload()
+    assert.equal(await js('state.history'),true)
+    await js(`go('home');for(let i=0;i<34;i++)addClip(String(i).padEnd(32000,'x'))
+      addClip(clips[0]);go('clips')`)
+    assert.deepEqual(await js("[clips.length,clips[0].length,$('.clip span').textContent.length]"),[32,32000,256])
+    await js(`go('settings');for(let i=0;i<5;i++)$('[data-opt="history"]').click();go('home')`)
+    assert.deepEqual(await js('[state.history,clips.length,page]'),[false,0,'home'])
+    console.log('Clipboard timeout, stale reads, toggles, startup, long text and navigation passed')
     await js(`close();stopCall();state.measure=false;state.checks={};state.alert=true;go('settings')
       const realNow=Date.now
       const vol=$('[data-opt="adhanVolume"]');vol.value=.32;vol.dispatchEvent(new Event('change',{bubbles:true}))

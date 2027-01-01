@@ -43,6 +43,33 @@ class NativeBridge {
     [DllImport("user32")] static extern void keybd_event(byte key,byte scan,int flags,UIntPtr extra);
     [DllImport("user32", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr hwnd,int msg,IntPtr param,string name,int flags,int ms,out IntPtr result);
     [DllImport("user32")] static extern uint GetClipboardSequenceNumber();
+    [DllImport("user32")] static extern bool OpenClipboard(IntPtr owner);
+    [DllImport("user32")] static extern bool CloseClipboard();
+    [DllImport("user32")] static extern bool IsClipboardFormatAvailable(uint format);
+    [DllImport("user32")] static extern IntPtr GetClipboardData(uint format);
+    [DllImport("kernel32")] static extern IntPtr GlobalLock(IntPtr handle);
+    [DllImport("kernel32")] static extern bool GlobalUnlock(IntPtr handle);
+    [DllImport("kernel32")] static extern UIntPtr GlobalSize(IntPtr handle);
+
+    static string ClipboardChange(ref uint previous) {
+        const uint unicodeText=13;
+        if(GetClipboardSequenceNumber()==previous || !OpenClipboard(IntPtr.Zero))return null;
+        try {
+            previous=GetClipboardSequenceNumber();
+            if(!IsClipboardFormatAvailable(unicodeText))return null;
+            var data=GetClipboardData(unicodeText);
+            if(data==IntPtr.Zero)return null;
+            // Bound the read even when another program copied a very large document.
+            int length=(int)Math.Min(GlobalSize(data).ToUInt64()/2,32001UL);
+            var ptr=GlobalLock(data);
+            if(ptr==IntPtr.Zero)return null;
+            try {
+                var text=Marshal.PtrToStringUni(ptr,length);
+                int end=text.IndexOf('\0');
+                return end>=0 ? text.Substring(0,end) : null;
+            } finally { GlobalUnlock(data); }
+        } finally { CloseClipboard(); }
+    }
     [DllImport("kernel32")] static extern int GetSystemPowerStatus(out Power data);
     [StructLayout(LayoutKind.Sequential)] struct Power {public byte ac,flag,percent,saver; public int left,full;}
     [ComImport,Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDevices {}
@@ -204,9 +231,14 @@ class NativeBridge {
         }
         Application.ExitThread();
     }
-    [STAThread] static void Main(){
+    [STAThread] static void Main(string[] args){
         Console.InputEncoding=new System.Text.UTF8Encoding(false);
         Console.OutputEncoding=new System.Text.UTF8Encoding(false);
+        if(args.Length==1 && args[0]=="--clipboard"){
+            uint previous=GetClipboardSequenceNumber();
+            while(Console.ReadLine()!=null)Console.WriteLine(json.Serialize(ClipboardChange(ref previous)));
+            return;
+        }
         System.Threading.SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         Serve();Application.Run();
     }

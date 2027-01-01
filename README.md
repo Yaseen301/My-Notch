@@ -16,7 +16,7 @@ Tasks & Kanban · Offline Prayer Times · Screen Time · Pomodoro Timer · Habit
 
 <p>
   <img src="https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D6?style=flat-square" alt="Windows 11 x64" />
-  <img src="https://img.shields.io/badge/Version-1.2.0-111111?style=flat-square" alt="Version 1.2.0" />
+  <img src="https://img.shields.io/badge/Version-1.2.1-111111?style=flat-square" alt="Version 1.2.1" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Local-22c55e?style=flat-square" alt="100% Local" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
 </p>

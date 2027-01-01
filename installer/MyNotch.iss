@@ -2,7 +2,7 @@
 ; Installs per-user (no Admin prompt required), creates shortcuts, optional auto-start, and launches immediately.
 
 #define MyAppName "My Notch"
-#define MyAppVersion "1.2.0"
+#define MyAppVersion "1.2.1"
 #define MyAppPublisher "Yaseen301"
 #define MyAppURL "https://github.com/Yaseen301/My-Notch"
 #define MyAppExeName "Notch.exe"
