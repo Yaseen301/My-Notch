@@ -1,7 +1,7 @@
 {
   "name": "my-notch",
   "productName": "My Notch",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An all-in-one dynamic top-edge workspace notch for Windows 11 — Tasks, Prayer Times, Screen Time, Focus Timer, Habits, Countdowns, Quran Audio & Radio, Mini YouTube, Files & Converter, Widgets, and System Monitor.",
   "main": "src/main.js",
   "license": "MIT",

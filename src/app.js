@@ -32,7 +32,8 @@ const initial={
   focus:25,short:5,long:15,interval:4,sessions:4,goal:120,today:{},volume:.65,surah:2,station:0
 }
 const state={...initial,...JSON.parse(localStorage.getItem('notch')||'{}')}
-const save=()=>localStorage.setItem('notch',JSON.stringify(state))
+let restoring=false
+const save=()=>{if(!restoring)localStorage.setItem('notch',JSON.stringify(state))}
 let page='home',open=false,pinned=false,over=false,dragging=false,busy=0,scale=1,leaveId,enterId,noticeId,tipId,extra=0
 const call=async(...args)=>{try{return await desktop.call(...args)}catch(e){toast(e.message.split('Error: ').pop());return undefined}}
 async function modal(...args){
@@ -64,7 +65,7 @@ function weekly(fn,c){
 }
 function bar(percent,color){return `<div class="bar"><i style="width:${clamp(percent,0,100)}%;background:${color}"></i></div>`}
 function controls(){
-  $('#tools').innerHTML=(page==='home'?ib('more','Habits & Screen Time','chevron-right')+ib('go:screen','Screen Time','timer')+ib('go:video','YouTube','square-play'):'')+ib('pin',pinned?'Unpin':'Keep open',pinned?'pin-off':'pin',pinned?'active':'')+ib('close','Collapse · Esc','chevron-up')+ib('go:settings','Settings','settings')
+  $('#tools').innerHTML=(page==='home'?ib('more','Habits & Screen Time','chevron-right')+ib('go:progress','Progress History','chart-no-axes-column')+ib('go:screen','Screen Time','timer')+ib('go:video','YouTube','square-play'):'')+ib('pin',pinned?'Unpin':'Keep open',pinned?'pin-off':'pin',pinned?'active':'')+ib('close','Collapse · Esc','chevron-up')+ib('go:settings','Settings','settings')
   $('#badge').textContent=state.files.length||''
 }
 function shape(){

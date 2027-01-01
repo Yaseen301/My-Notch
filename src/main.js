@@ -152,7 +152,13 @@ const api={
     return url.href
   },
   power:()=>native('power'),stats,awake,downloads,monitor,copy:s=>clipboard.writeText(s),
-  startup:on=>{if(typeof on==='boolean')app.setLoginItemSettings({openAtLogin:on});return app.getLoginItemSettings().openAtLogin},
+  startup:on=>{
+    if(typeof on==='boolean'){
+      if(!on)app.setLoginItemSettings({openAtLogin:false})
+      app.setLoginItemSettings({name:'My Notch',openAtLogin:on})
+    }
+    return app.getLoginItemSettings().executableWillLaunchAtLogin
+  },
   activity:()=>require('./activity')(),
   media:(cmd='info',value=0)=>native('media',cmd,value),
   volume:n=>native('volume',Math.round(Math.min(100,Math.max(0,n)))),
@@ -204,7 +210,17 @@ app.whenReady().then(async()=>{
   win.showInactive()
   pointer()
   tray=new Tray(path.join(__dirname,'Notch.ico'));tray.setToolTip('Notch  •  Ctrl + Alt + N')
-  tray.setContextMenu(Menu.buildFromTemplate([{label:'Open Notch',click:()=>show()},{label:'Settings',click:()=>show('settings')},{label:'Hide',click:()=>win.hide()},{type:'separator'},{label:'Quit Notch',click:()=>app.quit()}]))
+  const backup=require('./backup')(win,dialog,app,api.startup,shell)
+  win.webContents.on('did-start-loading',()=>{
+    monitor(false);awake(0);known.clear();youtube(null,null)
+  })
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {label:'Open Notch',click:()=>show()},{label:'Settings',click:()=>show('settings')},
+    {label:'Back up My Notch…',click:()=>backup('save')},
+    {label:'Restore backup…',click:()=>backup('restore')},
+    {label:'Open recovery folder',click:()=>backup('folder')},
+    {label:'Hide',click:()=>win.hide()},{type:'separator'},{label:'Quit Notch',click:()=>app.quit()}
+  ]))
   tray.on('click',()=>show())
   if(!app.getLoginItemSettings().wasOpenedAtLogin)send('welcome')
   screen.on('display-metrics-changed',position);screen.on('display-removed',position)

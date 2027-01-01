@@ -2,7 +2,7 @@
 ; Installs per-user (no Admin prompt required), creates shortcuts, optional auto-start, and launches immediately.
 
 #define MyAppName "My Notch"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Yaseen301"
 #define MyAppURL "https://github.com/Yaseen301/My-Notch"
 #define MyAppExeName "Notch.exe"
@@ -27,10 +27,10 @@ AppUpdatesURL={#MyAppURL}/releases
 DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
-DisableReadyPage=no
-DisableWelcomePage=no
+DisableDirPage=yes
+DisableReadyPage=yes
+DisableWelcomePage=yes
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
@@ -39,10 +39,10 @@ OutputBaseFilename=My-Notch-Setup
 SetupIconFile={#SourceDir}\resources\app\Notch.ico
 UninstallDisplayIcon={app}\resources\app\Notch.ico
 UninstallDisplayName={#MyAppName}
-Compression=lzma2/max
+Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=force
+CloseApplications=yes
 RestartApplications=no
 AllowNoIcons=yes
 
@@ -51,7 +51,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &Desktop shortcut"; GroupDescription: "Setup options:"
-Name: "startup"; Description: "&Start My Notch automatically when Windows starts"; GroupDescription: "Setup options:"
+Name: "startup"; Description: "&Start My Notch automatically when Windows starts"; GroupDescription: "Setup options:"; Flags: unchecked
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -65,16 +65,3 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName} now"; Flags: nowait postinstall skipifsilent
-
-[UninstallDelete]
-Type: filesandordirs; Name: "{app}"
-
-[Code]
-function PrepareToInstall(var NeedsRestart: Boolean): String;
-var
-  ResultCode: Integer;
-begin
-  Exec('taskkill.exe', '/F /IM Notch.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  Exec('taskkill.exe', '/F /IM Windows.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  Result := '';
-end;

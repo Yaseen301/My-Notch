@@ -19,10 +19,72 @@ module.exports=async (win,api,dialog)=>{
     console.log('JPEG and ZIP conversions passed')
   }finally{dialog.showSaveDialog=realSave;dialog.showMessageBox=realMessage}
   const js=s=>win.webContents.executeJavaScript(s)
+  const original=await js('localStorage.notch')
+  const reload=()=>new Promise(resolve=>{
+    win.webContents.once('did-finish-load',resolve)
+    win.webContents.reload()
+  })
+  try{
+    const legacy={measure:false,checks:{'2023-12-31':['p0','p2','m0']},habitDays:{'2023-12-31':[8,0,1]},
+      tasks:[{title:'Legacy',date:'2023-12-31',status:2}],screenDays:{'2024-01-01':{Editor:90}},notes:['Keep']}
+    await js(`localStorage.notch=${JSON.stringify(JSON.stringify(legacy))}`)
+    await reload()
+    await js(`go('manage');const form=$('#newHabit');form.elements.label.value='Walk';form.requestSubmit()
+      actions.move(3,-1);const input=$('[data-rename="0"]');input.value='Hydrate';input.dispatchEvent(new Event('change',{bubbles:true}))
+      go('home');actions.habit(3);actions.archive(3)
+      go('tasks');draftTitle='Finish';actions.addTask();actions.done(0);actions.done(0);actions.done(0);actions.deleteTask(0)
+      account('Editor',90);true`)
+    await reload()
+    assert.deepEqual(await js(`[state.notes[0],state.habits[0].label,state.habits[2].archived,counts(day())[3],
+      ...counts('2023-12-31'),Object.keys(state.finished).length,totalFor(day())]`),['Keep','Hydrate',true,1,8,0,1,2,90])
+    assert.deepEqual(await js(`[periodStart('2023-12-31',1,1),periodStart('2024-02-29',2,1),periodStart('2024-02-29',3,1),
+      ...metrics.map((_,i)=>summary(historyDays('2023-01-01','2024-01-01'),i).done),
+      historyDays('2023-11-01','2023-12-01').length]`),['2024-01-01','2024-03-01','2025-01-01',2,2,1,0,0])
+    await js("cursor='2023-12-31';period=3;metric=1;go('progress')")
+    await wait(650)
+    fs.writeFileSync('year.png',(await win.webContents.capturePage()).toPNG())
+    console.log('Habit edits, legacy data, reload, history and calendar rollover passed')
+    const archive=path.join(temp,'transfer.notch')
+    const source=await js('localStorage.notch')
+    let startup=true,confirm=false,message=''
+    const transfer=require('./backup')(win,{
+      showSaveDialog:async()=>({filePath:archive}),
+      showOpenDialog:async()=>({filePaths:[archive]}),
+      showMessageBox:async(_,opts)=>{message=opts.message;return {response:confirm?1:0}}
+    },{getPath:()=>temp},on=>{if(on!==undefined)startup=on;return startup})
+    await transfer('save')
+    assert.equal(message,'Backup saved')
+    await js("state.notes=['Other computer'];state.tasks=[];state.habitDays={};save()")
+    const target=await js('localStorage.notch')
+    startup=false
+    await transfer('restore')
+    assert.equal(await js('localStorage.notch'),target)
+    const good=fs.readFileSync(archive,'utf8')
+    fs.writeFileSync(archive,good.replace('Hydrate','Damaged'))
+    confirm=true
+    await transfer('restore')
+    assert.equal(message,'Cannot restore this backup')
+    assert.equal(await js('localStorage.notch'),target)
+    fs.writeFileSync(archive,good)
+    const loaded=new Promise(resolve=>win.webContents.once('did-finish-load',resolve))
+    await transfer('restore')
+    assert.equal(message,'Backup restored')
+    await loaded
+    assert.equal(await js('localStorage.notch'),source)
+    assert.equal(startup,true)
+    const dir=path.join(temp,'Backups')
+    const recovery=JSON.parse(fs.readFileSync(path.join(dir,fs.readdirSync(dir)[0]),'utf8'))
+    assert.deepEqual(recovery.state,JSON.parse(target))
+    assert.equal(recovery.startup,false)
+    console.log('Backup, cancellation, damaged input, recovery and full restore passed')
+  }finally{
+    await js(`localStorage.notch=${JSON.stringify(original)}`)
+    await reload()
+  }
   await js('state.measure=false;state.screenDays={}')
   await wait(400)
   console.log(await js('JSON.stringify([surahs.length,schedule.length,document.body.clientWidth,scale])'))
-  const pages=await js("tabs.map(t=>t[0]).concat('screen','settings','drop','mini')")
+  const pages=await js("tabs.map(t=>t[0]).concat('screen','settings','manage','progress','drop','mini')")
   for(const page of pages){
     await js(page==='mini'?'close()':`go('${page}')`)
     await wait(page==='home'?1900:page==='system'?1500:750)

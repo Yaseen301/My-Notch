@@ -7,7 +7,20 @@ launch, then folds back into the screen edge.
 Hover or click to expand. Click a dock icon to change panels. Scroll
 sideways or use the wheel over the Home cards to see more. Use the pin
 to keep a panel open. The gear opens Settings. Right-click the tray icon
-for Open, Settings, Hide or Quit.
+for settings, backups, recovery copies or Quit.
+
+MOVE TO A NEW PC
+
+1. Right-click Notch near the Windows clock. Click ^ if you cannot see it.
+   Choose Back up My Notch and save the .notch file.
+2. Copy that file to the new computer and install My Notch there.
+3. Right-click Notch, choose Restore backup, select the file and click Restore.
+
+Restore replaces the current profile. To undo it, use Open recovery folder
+in the tray menu and restore the previous copy. Backups include personal
+notes, activity totals and settings. Keep them private. They are not
+encrypted. Copy original shelf files separately. Temporary clipboard
+entries and browser sessions do not transfer.
 
 Ctrl + Alt + N    Show or collapse
 Ctrl + Tab        Next panel
@@ -33,6 +46,16 @@ Home             Click the right arrow to reveal Habits and Screen Time.
                  top for detailed usage, or the video icon for YouTube.
 Habits           Click the circle to log water, exercise or reading.
                  Minus removes one. Each row shows a seven-day trend.
+                 Use the pencil beside Habits to add habits, rename,
+                 reorder, archive or restore them. Scroll for more rows.
+Progress History Open the bar chart at the top of Home. Pick a date and
+                 Day, Week, Month or Year. Weeks begin Monday. Click a
+                 metric for its chart, then a bar or date for details.
+                 Missing days are excluded. Prayer totals cover the five
+                 daily prayers. Habit totals count daily goals reached.
+                 New task completions use the day you finished them.
+                 Older completed tasks have only their due dates.
+                 Screen time compares only days with a recorded limit.
 Screen Time      Counts the foreground app every five seconds while Notch
                  runs. Pauses after two minutes idle. Only daily seconds
                  per app name are saved locally. Click a day to inspect it.
@@ -72,6 +95,6 @@ Recitations and radio require internet access and play on demand.
 No audio is bundled.
 
 The app stores preferences, tasks, notes and file paths in the current
-Windows user's Notch profile. Startup is optional. To move this app,
-quit from the tray and move the entire folder.
+Windows user's Notch profile. Startup is optional. Use the backup steps
+above to transfer your data.
 

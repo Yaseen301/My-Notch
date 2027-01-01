@@ -56,6 +56,18 @@ section.card{border-radius:22px;background:#111;padding:12px;flex:1;min-width:0;
 .scroll,.strip{min-height:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
 .strip{display:flex;gap:8px;overflow-y:hidden;scroll-snap-type:x proximity;width:100%}.strip>*{scroll-snap-align:start;flex-shrink:0}
 .empty{display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;gap:9px;color:var(--quiet);text-align:center}
+#habitList{gap:5px}
+#habitList .habit{flex:none}
+.manage .habitEdit{padding:4px 0}
+.progress .summary{justify-content:space-between;gap:9px}
+.progress .summary button{justify-content:space-between;text-align:left;padding:7px 9px;border-radius:10px}
+.progress .summary .on,.progress .bucket:hover{background:#252525}
+.progress .bucket{flex:1;align-self:stretch;justify-content:end;gap:4px;border-radius:5px}
+.progress .bucket i{width:65%;max-width:32px;border-radius:4px 4px 2px 2px}
+.progress .bucket small{font-size:8px}
+.progress .entry{padding:4px 2px;border-bottom:1px solid #242424}
+.progress .entry small{white-space:nowrap}
+.progress .bar{height:3px}
 .ring{position:relative;display:inline-grid;place-items:center;flex:none}
 .ring svg{position:absolute;inset:0;fill:none;stroke:currentColor;stroke-width:5.3px;stroke-linecap:round;transform:rotate(-90deg)}
 .ring b{color:white;font-size:17px}.weekly{display:flex;flex-direction:column;gap:4px;flex:0 0 92px;align-self:center}.weekly small{font-size:9px}

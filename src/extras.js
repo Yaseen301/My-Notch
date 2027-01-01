@@ -1,29 +1,41 @@
-const habits=[['Water',8,'droplet'],['Exercise',1,'check'],['Reading',1,'book-open']]
+// IDs 0–2 are the original daily array slots. Reordering never moves a count.
+state.habits??=[
+  {id:0,label:'Water',goal:8,key:'droplet'},
+  {id:1,label:'Exercise',goal:1,key:'check'},
+  {id:2,label:'Reading',goal:1,key:'book-open'}
+]
+const activeHabits=()=>state.habits.filter(h=>!h.archived)
 state.habitDays??={}
 state.screenDays??={}
 state.limit??=240
 state.measure??=true
 state.translucentHome??=false
 let weekOffset=0,screenIndex=0
-const counts=d=>state.habitDays[d]||[0,0,0]
+const counts=d=>state.habitDays[d]||{}
 function habitCard(){
-  const items=counts(day())
-  const rows=habits.map(([label,goal,key],i)=>{
-    const c=[colors[1],colors[0],colors[4]][i]
+  const items=counts(day()),habits=activeHabits()
+  const rows=habits.map(({label,goal,key,id:i})=>{
+    const c=[colors[1],colors[0],colors[4]][i]||colors[i%colors.length]
     let streak=0
     for(let j=items[i]>=goal?0:1;counts(day(-j))[i]>=goal;j++)streak++
-    const values=Array.from({length:7},(_,n)=>counts(day(n-6))[i])
+    const values=Array.from({length:7},(_,n)=>counts(day(n-6))[i]||0)
     return `<div class="row habit" style="--hue:${c}">${ib('habit:'+i,label+' · Add one',key,items[i]>=goal?'completed':'',14)}
-      <div class="grow"><b>${label}</b><small>${items[i]}/${goal} · ${streak}d streak</small></div>
+      <div class="grow"><b class="cut">${esc(label)}</b><small>${items[i]||0}/${goal} · ${streak}d streak</small></div>
       ${ib('undoHabit:'+i,'Subtract one','minus','muted',10)}${graph(values,c,81,25,goal)}</div>`
   }).join('')
-  return card(`<div class="row spread">${tag('circle-check','Habits')}<small>${items.filter((v,i)=>v>=habits[i][1]).length}/3</small></div>${rows}`,'habits')
+  const done=habits.filter(h=>items[h.id]>=h.goal).length
+  return card(`<div class="row">${tag('circle-check','Habits')}${ib('go:manage','Manage habits','square-pen','muted',11)}<small class="right">${done}/${habits.length}</small></div><div class="scroll col grow" id="habitList">${rows||pill('go:manage','Add a habit')}</div>`,'habits')
 }
 function adjustHabit(i,n){
-  const v=counts(day())
-  v[i]=clamp(v[i]+n,0,habits[i][1])
+  const habits=activeHabits(),h=habits.find(h=>h.id===+i)
+  if(!h)return
+  const v={...counts(day())}
+  for(const habit of habits)v[habit.id]??=0
+  v[i]=clamp(v[i]+n,0,h.goal)
   state.habitDays[day()]=v;save()
+  const top=$('#habitList').scrollTop
   $('.habits').outerHTML=habitCard()
+  $('#habitList').scrollTop=top
 }
 const totalFor=d=>Object.values(state.screenDays[d]||{}).reduce((a,b)=>a+b,0)
 const durationLabel=s=>s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m':Math.floor(s)+'s'
@@ -58,8 +70,9 @@ function refreshUsage(){
     $('.apps .scroll').scrollTop=y
   }
 }
-function account(name,n){
-  const today=day(),apps=state.screenDays[today]??={},before=totalFor(today)
+function account(name,n,today=day()){
+  const apps=state.screenDays[today]??={},before=totalFor(today)
+  state.dailyLimits[today]=state.limit
   apps[name]=(Object.hasOwn(apps,name)?apps[name]:0)+n
   for(const minutes of [state.limit-10,state.limit]){
     if(before<minutes*60&&before+n>=minutes*60)call('alert',minutes===state.limit?'Daily screen time limit reached':'10 minutes of screen time left')
@@ -68,10 +81,15 @@ function account(name,n){
 }
 let lastSample=now()
 setInterval(async()=>{
-  const delta=Math.round((now()-lastSample)/1000);lastSample=now()
+  const end=new Date(),delta=Math.round((+end-lastSample)/1000);lastSample=+end
   if(!state.measure||delta>10)return
   const appName=await call('foreground')
-  if(state.measure&&appName&&!['LockApp','LogonUI','Idle'].includes(appName))account(appName,delta)
+  if(state.measure&&appName&&!['LockApp','LogonUI','Idle'].includes(appName)){
+    const midnight=new Date(end).setHours(0,0,0,0)
+    const todaySeconds=Math.min(delta,Math.round((end-midnight)/1000))
+    if(delta>todaySeconds)account(appName,delta-todaySeconds,keyDate(new Date(midnight-1)))
+    if(todaySeconds)account(appName,todaySeconds,keyDate(end))
+  }
 },5000)
 Object.assign(actions,{
   habit:i=>adjustHabit(i,1),undoHabit:i=>adjustHabit(i,-1),

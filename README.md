@@ -16,7 +16,7 @@ Tasks & Kanban · Offline Prayer Times · Screen Time · Pomodoro Timer · Habit
 
 <p>
   <img src="https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D6?style=flat-square" alt="Windows 11 x64" />
-  <img src="https://img.shields.io/badge/Version-1.0.0-111111?style=flat-square" alt="Version 1.0.0" />
+  <img src="https://img.shields.io/badge/Version-1.1.0-111111?style=flat-square" alt="Version 1.1.0" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Local-22c55e?style=flat-square" alt="100% Local" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
 </p>
@@ -27,16 +27,21 @@ Tasks & Kanban · Offline Prayer Times · Screen Time · Pomodoro Timer · Habit
 
 ## Super Simple Installation (No Tech Knowledge Needed!)
 
-Get **My Notch** running in under 30 seconds — no coding, no ZIP extraction, and no administrator password required:
+1. [Download My-Notch-Setup.exe](https://github.com/Yaseen301/My-Notch/releases/latest/download/My-Notch-Setup.exe) on your Windows 11 PC.
+2. Double-click the downloaded file. Leave the options as they are, or check **Start My Notch automatically** if you want it to open when you sign in.
+3. Click **Install**, then **Finish**. Move your mouse to the top center of the screen to open the notch.
 
-1. **Download the installer:** Click the green **Download My Notch Installer** button above (or grab **`My-Notch-Setup.exe`** from the [Latest Release](https://github.com/Yaseen301/My-Notch/releases/latest)).
-2. **Double-click `My-Notch-Setup.exe`:**
-   > **Note on Windows SmartScreen:** Because My Notch is free, open-source software (without a paid code-signing certificate), Windows may show a blue *"Windows protected your PC"* popup the first time. Simply click **More info** → **Run anyway**.
-3. **Click Next → Install → Finish:**
-   - Installs cleanly for your user account (no Admin password needed).
-   - Creates your **Desktop** and **Start Menu** shortcuts automatically.
-   - Optionally sets **My Notch** to start automatically with Windows.
-   - Launches immediately at the top center of your primary display!
+Setup chooses the folder and creates a desktop shortcut. No administrator password or extra software is required. Windows may show a warning because the installer is unsigned. Only use a download you trust.
+
+### Move to another computer
+
+1. On the old PC, right-click the Notch icon next to the Windows clock. If it is hidden, click the small **^** arrow first. Choose **Back up My Notch…** and save the file.
+2. Copy the **.notch** file to the new PC, for example with a USB drive. Install My Notch there.
+3. Right-click the same icon, choose **Restore backup…**, select the file and click **Restore**.
+
+Restore replaces the current profile. To undo it, choose **Open recovery folder** in the tray menu, then use **Restore backup…** with the previous copy.
+
+The file includes active and archived habits, progress history, prayers, tasks, notes, countdowns, focus records and preferences. Keep it private because it is unencrypted. The file shelf stores paths only. Copy the original files separately. Temporary clipboard entries and browser sessions are excluded.
 
 To uninstall anytime, open Windows **Settings → Apps → Installed apps → My Notch → Uninstall**.
 
@@ -105,7 +110,8 @@ To uninstall anytime, open Windows **Settings → Apps → Installed apps → My
 
 <img src="assets/showcase/05-habits-and-countdowns.png" alt="Habits and Countdowns" width="100%" />
 
-- **Habits:** Click to log daily **Water (`8/day`)**, **Exercise (`1/day`)**, and **Reading (`1/day`)** with undo buttons, active day streaks, and individual 7-day trend curves.
+- **Habits** — Use the pencil to add, rename, reorder, archive or restore habits. Daily goals, streaks and seven-day trends stay attached to each habit.
+- **Progress History** — Open the bar chart on Home and choose a day, Monday-based week, month or year. Choose a category to see details. Only recorded days count. Older tasks have due dates only.
 - **Countdowns & Calendar:** Interactive monthly calendar highlighting today and saved dates, color-coded countdown cards with 8 custom icons, and a quick **Google Calendar** shortcut button.
 
 ---

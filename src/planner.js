@@ -10,6 +10,11 @@ function prayers(offset=0){
 let schedule,nextPrayer,prayerKey,reminderUntil=0
 function updatePrayer(){
   if(prayerKey===day()&&nextPrayer&&nextPrayer.at>now())return
+  if(prayerKey&&prayerKey!==day()){
+    if(draftDate===prayerKey)draftDate=day()
+    if(cursor===prayerKey)cursor=day()
+    if(open&&page==='progress')render()
+  }
   if(prayerKey===day()&&nextPrayer&&now()-nextPrayer.at<60000&&state.alert){
     reminderUntil=now()+45000
     call('alert','It’s time for '+nextPrayer.name)
@@ -91,13 +96,13 @@ Object.assign(actions,{
   task:i=>{detail=+i;page==='home'?go('tasks'):render()},
   popup:k=>{popup=popup===k?'':k;render()},
   flag:i=>{if(i==='new')draftFlag=(draftFlag+1)%3;else state.tasks[i].flag=(state.tasks[i].flag+1)%3;change()},
-  status:i=>{state.tasks[detail].status=+i;change()},
-  done:i=>{let t=state.tasks[i];t.status=t.status===2?0:2;change()},
+  status:i=>setTaskStatus(state.tasks[detail],+i),
+  done:i=>{let t=state.tasks[i];setTaskStatus(t,t.status===2?0:2)},
   deleteTask:i=>{state.tasks.splice(i,1);detail=-1;if(!projects().includes(filter))filter='';change()},
   addTask:()=>{
     const project=draftTitle.match(/#(\S+)/)?.[1]||draftProject||filter,title=draftTitle.replace(/#\S+/,'').trim()
     if(!title)return $('[data-field=new]').focus()
-    state.tasks.unshift({title,project,start:draftStart,end:draftEnd,flag:draftFlag,date:page==='home'?day():draftDate,status:0})
+    state.tasks.unshift({id:crypto.randomUUID(),title,project,start:draftStart,end:draftEnd,flag:draftFlag,date:page==='home'?day():draftDate,status:0})
     draftTitle=draftStart=draftEnd=draftProject=popup='';detail=-1;draftFlag=0;draftDate=day();change();$('[data-field=new]').focus()
   }
 })
