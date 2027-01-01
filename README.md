@@ -16,7 +16,7 @@ Tasks & Kanban · Offline Prayer Times · Screen Time · Pomodoro Timer · Habit
 
 <p>
   <img src="https://img.shields.io/badge/Platform-Windows%2011%20x64-0078D6?style=flat-square" alt="Windows 11 x64" />
-  <img src="https://img.shields.io/badge/Version-1.1.0-111111?style=flat-square" alt="Version 1.1.0" />
+  <img src="https://img.shields.io/badge/Version-1.2.0-111111?style=flat-square" alt="Version 1.2.0" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Local-22c55e?style=flat-square" alt="100% Local" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
 </p>
@@ -32,6 +32,12 @@ Tasks & Kanban · Offline Prayer Times · Screen Time · Pomodoro Timer · Habit
 3. Click **Next** to install, then **Finish**. Move your mouse to the top center of the screen to open the notch.
 
 Setup chooses the folder and creates a desktop shortcut. No administrator password or extra software is required. Windows may show a warning because the installer is unsigned. Only use a download you trust.
+
+### One-click updates
+
+Install 1.2.0 once if you have an older version. From then on, My Notch checks this repository’s latest stable GitHub release on launch and every six hours. Click the Windows update notification or right-click the Notch icon near the clock and select **Install update**. If notifications are off, the same menu offers **Check for updates**.
+
+The app checks the installer against GitHub’s SHA-256 digest, saves a private recovery copy, updates in place and reopens. Use **Open recovery folder** in the tray menu to find the backup. Your profile, startup preference and shortcuts stay in place. Finish any unsaved work before updating because the app restarts.
 
 ### Move to another computer
 
@@ -80,7 +86,8 @@ To uninstall anytime, open Windows **Settings → Apps → Installed apps → My
 
 - **100% offline** prayer time calculation for Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha using your custom latitude/longitude and Windows time zone.
 - Supports **9 calculation methods** (*Egyptian, Muslim World League, North America, Karachi, Umm al-Qura, Dubai, Qatar, Kuwait, Singapore*) plus a **Hanafi Asr** toggle.
-- Live countdown in both the collapsed pill and expanded Home card, with desktop Adhan notifications and sound alerts.
+- **Prayer Call** opens inside the notch for the five daily prayers. In **Settings → Prayer times**, turn on **Prayer reminders**, set **Adhan volume** and try **Preview call** without recording a prayer. The green button starts a five-minute countdown. Only confirming afterward records the prayer. The red button dismisses it.
+- The offline Adhan uses [Beautiful adhan by Adam-synagda](https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Startup and wake checks only ring during the scheduled minute.
 - Log daily prayers, **Rawatib Sunnah (`0/12`)**, **Quran reading**, and **Morning dhikr**, complete with a 7-day consistency ring and trend chart.
 
 ---
@@ -161,7 +168,7 @@ To uninstall anytime, open Windows **Settings → Apps → Installed apps → My
 
 - **Zero accounts & zero telemetry:** No sign-in, no cloud tracking, and no personal data sent anywhere.
 - **Local storage:** Preferences, tasks, habits, notes, screen time, and file shelf paths are stored strictly inside your local Windows user profile.
-- **On-demand internet only:** Quran recitations, live Quran radio, and the mini YouTube player connect only when you play or open them. No audio is bundled.
+- **Internet access:** Automatic update checks contact GitHub without sending your saved profile. Setup downloads only when you choose to install. Quran recitations, radio and YouTube connect on demand. Prayer Call plays locally.
 - **Open-source native bridge:** Windows integrations (SMTC media controls, volume/mic, theme switch, OCR, Share sheet, GPU/battery stats, ZIP packaging) are implemented cleanly in [`native/Windows.cs`](native/Windows.cs).
 
 ---

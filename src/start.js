@@ -48,7 +48,8 @@ panels.settings=()=>card(`<h3>Notch</h3>${option('hover','Expand on hover')}${op
 card(`<h3>Prayer times</h3><small>Default · Cairo, Egypt. Set coordinates for your location. Times use the Windows time zone.</small>
 ${number('lat','Latitude',-89,89,'any')}${number('lon','Longitude',-180,180,'any')}
 <label class="row spread">Method<select data-opt="method">${Object.entries(methods).map(([k,l])=>`<option value="${k}" ${state.method===k?'selected':''}>${l}</option>`).join('')}</select></label>
-${option('hanafi','Hanafi Asr')}${option('alert','Prayer reminders')}`)+
+${option('hanafi','Hanafi Asr')}${option('alert','Prayer reminders')}
+<div class="row spread"><label class="row">Adhan volume <input type="range" data-opt="adhanVolume" min="0" max="1" step=".01" value="${state.adhanVolume}"></label>${pill('previewCall','Preview call')}</div>`,'prayerOptions')+
 card(`<h3>Data & privacy</h3>${option('history','Clipboard history')}<small>Copied text, including sensitive items, stays in memory for this session.</small>${option('activity','Local AI activity')}<small>Read Codex and Claude Code logs locally for model counts and activity.</small>
 ${pill('clearExamples','Remove example tasks and events')}<div class="row spread">${pill('go:home','Back to Home')}${pill('quit','Quit Notch')}</div>`)
 actions.clearExamples=()=>{state.tasks=state.tasks.filter(t=>!t.example);state.events=state.events.filter(e=>!e.example);detail=-1;filter='';change();toast('Examples removed')}
@@ -65,12 +66,12 @@ document.addEventListener('change',async e=>{
 })
 function compact(){
   const next=nextPrayer
-  let long=reminderUntil>now()||(!running&&Math.floor(now()/6000)%3===2&&!!next)
+  let long=!prayerCall&&!running&&Math.floor(now()/6000)%3===2&&!!next
   if(!!extra!==long){extra=long?1:0;shape()}
   let label=next?next.name+' · '+hm(next.at):hm(new Date())
   if(running)label=timeString()
-  const prev=schedule.filter(p=>+p.at<=now()).at(-1)
-  if(long)label=reminderUntil>now()&&prev?'It’s time for '+prev.name:next.name+' in '+remaining(next.at)
+  if(prayerCall)label=prayerNames[prayerCall.i]+' · '+callTime()
+  if(long)label=next.name+' in '+remaining(next.at)
   const content=`<span class="row ${long?'':'green'}">${icon(running?'timer':'moon-star',12)}${long?label:''}</span>${long?icon('sparkles',12):'<b>'+label+'</b>'}`
   if($('#mini').dataset.label!==label){
     $('#mini').dataset.label=label;$('#mini').innerHTML=content
@@ -101,11 +102,12 @@ async function refresh(){
   if(page==='downloads'){recent=await call('downloads')||[];if(open&&page==='downloads')render()}
 }
 async function init(){
+  restorePrayerCall()
   updatePrayer();shape();compact();power()
   if(state.history)call('monitor',true)
   if(state.files.length)call('register',state.files)
   startup=await call('startup')
-  setInterval(()=>{updatePrayer();tick()},500)
+  setInterval(()=>{updatePrayer();callTick();tick()},500)
   setInterval(power,30000)
   setInterval(()=>{if(open&&['home','system','media','ai'].includes(page))refresh()},2400)
   setInterval(()=>{if(open&&page==='downloads')refresh()},15000)

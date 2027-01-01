@@ -28,7 +28,7 @@ const tabs=[
 const panels={},actions={},stage=$('#stage'),main=$('main'),nav=$('nav'),audio=$('#audio')
 const initial={
   hover:true,reduce:false,delay:580,scale:1,lat:30.0444,lon:31.2357,method:'Egyptian',hanafi:false,alert:true,
-  history:false,activity:false,checks:{},tasks:[],events:[],notes:[''],files:[],dhikr:[0,0,0],phrase:0,
+  adhanVolume:.65,history:false,activity:false,checks:{},tasks:[],events:[],notes:[''],files:[],dhikr:[0,0,0],phrase:0,
   focus:25,short:5,long:15,interval:4,sessions:4,goal:120,today:{},volume:.65,surah:2,station:0
 }
 const state={...initial,...JSON.parse(localStorage.getItem('notch')||'{}')}
@@ -71,6 +71,8 @@ function controls(){
 function shape(){
   const tab=page==='screen'?[0,0,0,780,269]:page==='video'?[0,0,0,videoWidth,Math.round((videoWidth-30)*9/16)+78]:tabs.find(t=>t[0]===page)||[0,0,0,898,page==='drop'?190:284]
   scale=Math.min(state.scale,(innerWidth-22)/1298,430/380)
+  const calling=open&&page==='prayerCall'
+  if(calling)[tab[3],tab[4]]=callSize()
   const width=open?tab[3]:(extra?350:232),height=open?tab[4]:27
   stage.style.setProperty('--w',width+'px')
   stage.style.setProperty('--h',height+'px')
@@ -82,7 +84,7 @@ function shape(){
   stage.classList.toggle('reduce',state.reduce)
   stage.classList.toggle('glass',state.translucentHome)
   videoLayout()
-  desktop.region(width*scale,height*scale,open)
+  desktop.region(width*scale,height*scale,open&&!calling)
 }
 function render(){
   if(!open)return
@@ -94,6 +96,7 @@ function render(){
   controls();tick()
 }
 function go(name){
+  if(name!=='prayerCall'&&page==='prayerCall'&&open)dismissCall()
   clearTimeout(leaveId);clearTimeout(enterId);hideTip()
   const prev=tabs.findIndex(t=>t[0]===page),idx=tabs.findIndex(t=>t[0]===name)
   const first=!open
@@ -109,12 +112,14 @@ function go(name){
 }
 function close(){
   if(!open)return
+  if(page==='prayerCall')dismissCall()
   clearTimeout(enterId);clearTimeout(leaveId);hideTip()
   document.activeElement?.blur()
   open=pinned=false;dragging=false;compact();shape()
 }
 function leave(){
   clearTimeout(leaveId)
+  if(page==='prayerCall')return
   if(!over&&!pinned&&!dragging&&!busy&&open)leaveId=setTimeout(()=>{if(!over&&!busy&&!pinned&&!dragging&&!document.activeElement.matches('input,textarea,select'))close()},state.delay)
 }
 function hideTip(){clearTimeout(tipId);$('#tip').classList.remove('show')}
@@ -153,7 +158,7 @@ document.addEventListener('wheel',e=>{
   const strip=e.target.closest('.strip')
   if(strip&&Math.abs(e.deltaY)>Math.abs(e.deltaX)&&!e.target.closest('.scroll'))strip.scrollBy({left:e.deltaY*2,behavior:'smooth'})
 },{passive:true})
-$('#mini').onclick=()=>go('home')
+$('#mini').onclick=()=>go(prayerCall?'prayerCall':'home')
 nav.insertAdjacentHTML('beforeend',tabs.map(([key,name,i])=>btn('go:'+key,name,icon(i,12,['house','layout-grid'].includes(i))+(key==='files'?'<em id="badge"></em>':''))).join(''))
 desktop.listen((key,value)=>{
   if(key==='hover'){

@@ -7,20 +7,17 @@ function prayers(offset=0){
   const times=new adhan.PrayerTimes(coords,toDate(day(offset)),params)
   return prayerNames.map((n,i)=>({name:n,at:times[n.toLowerCase()],i})).filter(p=>Number.isFinite(+p.at))
 }
-let schedule,nextPrayer,prayerKey,reminderUntil=0
-function updatePrayer(){
-  if(prayerKey===day()&&nextPrayer&&nextPrayer.at>now())return
+let schedule,nextPrayer,prayerKey
+function updatePrayer(force=false){
+  if(!force&&prayerKey===day()&&nextPrayer&&nextPrayer.at>now())return
   if(prayerKey&&prayerKey!==day()){
     if(draftDate===prayerKey)draftDate=day()
     if(cursor===prayerKey)cursor=day()
     if(open&&page==='progress')render()
   }
-  if(prayerKey===day()&&nextPrayer&&now()-nextPrayer.at<60000&&state.alert){
-    reminderUntil=now()+45000
-    call('alert','It’s time for '+nextPrayer.name)
-  }
   prayerKey=day();schedule=prayers()
   nextPrayer=schedule.find(p=>p.at>now())||prayers(1)[0]
+  checkPrayerCall(schedule)
   if(open&&page==='home')render()
 }
 function prayerCard(){

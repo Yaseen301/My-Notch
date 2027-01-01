@@ -7,7 +7,13 @@ launch, then folds back into the screen edge.
 Hover or click to expand. Click a dock icon to change panels. Scroll
 sideways or use the wheel over the Home cards to see more. Use the pin
 to keep a panel open. The gear opens Settings. Right-click the tray icon
-for settings, backups, recovery copies or Quit.
+for settings, updates, backups, recovery copies or Quit.
+
+UPDATES
+
+My Notch checks GitHub when it starts and every six hours. Click the
+update notification or choose Install update in the tray menu. My Notch
+verifies the download, saves a recovery copy and restarts automatically.
 
 MOVE TO A NEW PC
 
@@ -31,6 +37,9 @@ YOUR FIRST VISIT
 • Set your latitude, longitude and prayer calculation method in Settings.
   The starting values are Cairo and the Egyptian method. The clock and
   prayer schedule use your Windows time zone. Confirm the times locally.
+• Under Prayer times, set Adhan volume and choose Preview call to test.
+  Green starts five minutes. Confirm afterward to log the prayer. Red
+  dismisses the call. A preview never changes your history.
 • Example tasks and countdowns are editable. Remove them together in
   Settings. The sample note can be edited or removed in Quick notes.
 • Clipboard history and local AI activity are off by default. History

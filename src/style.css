@@ -72,4 +72,21 @@ section.card{border-radius:22px;background:#111;padding:12px;flex:1;min-width:0;
 .ring svg{position:absolute;inset:0;fill:none;stroke:currentColor;stroke-width:5.3px;stroke-linecap:round;transform:rotate(-90deg)}
 .ring b{color:white;font-size:17px}.weekly{display:flex;flex-direction:column;gap:4px;flex:0 0 92px;align-self:center}.weekly small{font-size:9px}
 .bar{height:5px;border-radius:8px;background:#2b2b2b;overflow:hidden}.bar i{height:100%;display:block;border-radius:8px;transition:width .4s ease}
+.settings .card.prayerOptions{gap:6px}
+.prayerOptions input[type=range]{width:78px;accent-color:var(--green)}
+#stage:has(main.prayerCall) :is(header,nav){display:none}
+main.prayerCall{top:0;height:var(--tall);align-items:center;justify-content:center;text-align:center;letter-spacing:normal}
+#callStatus{color:#aaa;font:600 10px/16px "Segoe UI";letter-spacing:.4px}
+.prayerCall strong,.verses{font:22px/1.55 "Arabic Typesetting","Traditional Arabic","Segoe UI"}
+.prayerCall strong{font-size:26px;font-weight:bold}
+.verses{color:#57e986;font-size:25px;line-height:1.2;margin:0 0 8px}
+.verses div+div{color:#ff756e}
+.prayerCall .row{gap:24px}
+.prayerCall .center{gap:65px;margin-top:5px}
+.prayerCall .center button{flex-direction:column;width:75px;font:600 13px/19px "Segoe UI"}
+.prayerCall button span{display:grid;place-items:center;background:#21c961;border-radius:50%;height:44px;width:44px;transition:transform .2s var(--spring)}
+.prayerCall .later span{background:#ff4545}
+.prayerCall .verses+.row .later svg{transform:rotate(135deg)}
+.prayerCall button:hover span{transform:scale(1.07)}
+#callTime{font:600 30px/1 "Segoe UI";font-variant-numeric:tabular-nums;color:var(--green)}
 

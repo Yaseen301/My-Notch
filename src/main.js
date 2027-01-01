@@ -143,6 +143,7 @@ function youtube(destination,bounds){
 }
 const api={
   youtube,
+  prayerCall:()=>{if(!testing&&!win.isVisible())win.showInactive()},
   foreground:()=>require('electron').powerMonitor.getSystemIdleTime()<120?native('foreground'):null,
   cairo:async()=>{
     const res=await fetch('https://stream.radiojar.com/8s5u5tpdtwzuv',{redirect:'manual',signal:AbortSignal.timeout(6000)})
@@ -192,7 +193,7 @@ app.on('second-instance',()=>show())
 app.on('before-quit',()=>{worker?.stdin.end();globalShortcut.unregisterAll()})
 app.whenReady().then(async()=>{
   app.setAppUserModelId('Notch.Desktop')
-  win=new BrowserWindow({show:false,transparent:true,backgroundColor:'#00000000',frame:false,hasShadow:false,resizable:false,skipTaskbar:true,alwaysOnTop:true,webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false,spellcheck:false}})
+  win=new BrowserWindow({show:false,transparent:true,backgroundColor:'#00000000',frame:false,hasShadow:false,resizable:false,skipTaskbar:true,alwaysOnTop:true,webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,backgroundThrottling:false,autoplayPolicy:'no-user-gesture-required',spellcheck:false}})
   position()
   win.on('closed',()=>app.quit())
   win.setAlwaysOnTop(true,'screen-saver')
@@ -200,7 +201,7 @@ app.whenReady().then(async()=>{
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.webContents.session.setPermissionRequestHandler((wc,permission,callback)=>callback(false))
 
-  if(testing)win.webContents.on('console-message',d=>console.log(d.message))
+  if(testing){win.webContents.setAudioMuted(true);win.webContents.on('console-message',d=>console.log(d.message))}
   await win.loadFile(path.join(__dirname,'index.html'))
   if(testing){
     win.setOpacity(0.01);win.setIgnoreMouseEvents(true);win.showInactive()
@@ -208,19 +209,23 @@ app.whenReady().then(async()=>{
     return app.quit()
   }
   win.showInactive()
+  require('electron').powerMonitor.on('resume',()=>send('resume'))
   pointer()
   tray=new Tray(path.join(__dirname,'Notch.ico'));tray.setToolTip('Notch  •  Ctrl + Alt + N')
   const backup=require('./backup')(win,dialog,app,api.startup,shell)
   win.webContents.on('did-start-loading',()=>{
     monitor(false);awake(0);known.clear();youtube(null,null)
   })
-  tray.setContextMenu(Menu.buildFromTemplate([
+  const trayMenu=update=>tray.setContextMenu(Menu.buildFromTemplate([
     {label:'Open Notch',click:()=>show()},{label:'Settings',click:()=>show('settings')},
+    ...(update?[update]:[]),
     {label:'Back up My Notch…',click:()=>backup('save')},
     {label:'Restore backup…',click:()=>backup('restore')},
     {label:'Open recovery folder',click:()=>backup('folder')},
     {label:'Hide',click:()=>win.hide()},{type:'separator'},{label:'Quit Notch',click:()=>app.quit()}
   ]))
+  if(app.isPackaged)require('./updates').start(app,Notification,backup,trayMenu)
+  else trayMenu()
   tray.on('click',()=>show())
   if(!app.getLoginItemSettings().wasOpenedAtLogin)send('welcome')
   screen.on('display-metrics-changed',position);screen.on('display-removed',position)

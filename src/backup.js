@@ -30,6 +30,7 @@ function valid(s){
     Number.isFinite(s.lat)&&Math.abs(s.lat)<=89&&Number.isFinite(s.lon)&&Math.abs(s.lon)<=180&&
     ['Egyptian','MuslimWorldLeague','NorthAmerica','Karachi','UmmAlQura','Dubai','Qatar','Kuwait','Singapore'].includes(s.method)&&
     Number.isFinite(s.scale)&&s.scale>=.8&&s.scale<=1.1&&Number.isFinite(s.volume)&&s.volume>=0&&s.volume<=1&&
+    (s.adhanVolume===undefined||Number.isFinite(s.adhanVolume)&&s.adhanVolume>=0&&s.adhanVolume<=1)&&
     count(s.surah)&&s.surah>=1&&s.surah<=114&&count(s.station)&&s.station<4
 }
 
@@ -110,6 +111,12 @@ module.exports=function backups(win,dialog,app,startup,shell){
     if(active)return
     active=true
     try{
+      if(action==='update'){
+        await fs.mkdir(folder,{recursive:true})
+        await write(path.join(folder,'Before update '+stamp()+'.notch'),await snapshot(),startup())
+        wc.session.flushStorageData()
+        return true
+      }
       if(!win.isVisible())win.showInactive()
       if(action==='save')await exportFile()
       if(action==='restore')await restore()

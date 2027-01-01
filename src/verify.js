@@ -4,6 +4,23 @@ module.exports=async (win,api,dialog)=>{
   const assert=require('assert/strict'),path=require('path'),os=require('os')
   const temp=fs.mkdtempSync(path.join(process.cwd(),'fixture-'))
   const fixture=path.join(temp,'original.png')
+  const updates=require('./updates')
+  const tag='v1.10.0',name='My-Notch-Setup.exe'
+  const asset={name,state:'uploaded',size:3,digest:'sha256:'+'0'.repeat(64),
+    browser_download_url:'https://github.com/Yaseen301/My-Notch/releases/download/'+tag+'/'+name}
+  const release={tag_name:tag,assets:[asset]}
+  assert.equal(updates.release(release,'1.9.9').tag,tag)
+  for(const version of ['1.10.0','2.0.0'])assert.equal(updates.release(release,version),undefined)
+  for(const flags of [{draft:true},{prerelease:true},{tag_name:'v1.11.0-beta'}])
+    assert.equal(updates.release({...release,...flags},'1.0.0'),undefined)
+  for(const fields of [{digest:null},{browser_download_url:'https://example.com/a.exe'},{size:0}])
+    assert.throws(()=>updates.release({...release,assets:[{...asset,...fields}]},'1.0.0'))
+  const realFetch=global.fetch
+  try{
+    global.fetch=async()=>new Response('bad',{headers:{'content-length':'3'}})
+    await assert.rejects(updates.download(updates.release(release,'1.0.0'),path.join(temp,'bad.bin')),/checksum/)
+  }finally{global.fetch=realFetch}
+  console.log('Update version, origin, channel and checksum checks passed')
   const png=require('electron').nativeImage.createFromBitmap(Buffer.from([30,60,100,255]),{width:1,height:1}).toPNG()
   fs.writeFileSync(fixture,png)
   const realSave=dialog.showSaveDialog,realMessage=dialog.showMessageBox
@@ -25,6 +42,47 @@ module.exports=async (win,api,dialog)=>{
     win.webContents.reload()
   })
   try{
+    await js(`close();stopCall();state.measure=false;state.checks={};state.alert=true;go('settings')
+      const realNow=Date.now
+      const vol=$('[data-opt="adhanVolume"]');vol.value=.32;vol.dispatchEvent(new Event('change',{bubbles:true}))
+      $('[data-a="previewCall"]').click()`)
+    await wait(950)
+    const capture=async name=>fs.writeFileSync(name+'.png',(await win.webContents.capturePage()).toPNG())
+    await capture('call')
+    assert.deepEqual(await js(`[page,callAudio.volume,callAudio.currentTime>0,!callAudio.paused,callAudio.duration>150]`),['prayerCall',.32,true,true,true])
+    await js("$('.answer').click()")
+    await wait(520)
+    await capture('countdown')
+    assert.deepEqual(await js("[callAudio.paused,prayerCall.phase,callTime()]"),[true,'timer','05:00'])
+    await js("$('[data-a=skipCall]').click()")
+    await wait(520)
+    await capture('confirm')
+    await js("$('.answer').click()")
+    assert.deepEqual(await js('state.checks'),{})
+    for(const i of [0,1,2,3,4,5]){
+      await js(`localStorage.removeItem('prayerCall${i}');Date.now=()=>+schedule[${i}].at;prayerKey='';updatePrayer()`)
+      assert.equal(await js("prayerCall?.i??null"),i===1?null:i)
+      if(i===1)continue
+      if(i===5)break
+      await js("$('.later').click();prayerKey='';updatePrayer()")
+      assert.deepEqual(await js("[open,callAudio.paused,checks()]"),[false,true,[]])
+    }
+    await js('const acceptedAt=realNow();Date.now=()=>acceptedAt;true')
+    assert.equal(await js("$('.answer').click();prayerCall.until-now()"),300000)
+    await reload()
+    const resume=async()=>{win.webContents.send('event','resume');await wait(100)}
+    await js(`checkPrayerCall([{i:5,at:new Date()}])`)
+    await resume()
+    assert.deepEqual(await js('[prayerCall.phase,callAudio.paused,checks()]'),['timer',true,[]])
+    await js("close();const endCall=prayerCall.until;Date.now=()=>endCall;true")
+    await resume()
+    assert.deepEqual(await js('[open,prayerCall.phase,checks()]'),[true,'confirm',[]])
+    await js("$('.answer').click();actions.confirmCall()")
+    assert.deepEqual(await js('JSON.parse(localStorage.notch).checks[day()]'),['p5'])
+    assert.equal(await js('summary(historyDays(day(),day(1)),0).done'),1)
+    await js(`ringPrayer(5,day(-1),false);actions.acceptCall();prayerCall.until=now();callTick();actions.confirmCall()`)
+    assert.deepEqual(await js('[state.checks[day(-1)],checks()]'),[['p5'],['p5']])
+    console.log('Prayer Call playback, preview, five prayers, dismissal, restart, resume, countdown and history passed')
     const legacy={measure:false,checks:{'2023-12-31':['p0','p2','m0']},habitDays:{'2023-12-31':[8,0,1]},
       tasks:[{title:'Legacy',date:'2023-12-31',status:2}],screenDays:{'2024-01-01':{Editor:90}},notes:['Keep']}
     await js(`localStorage.notch=${JSON.stringify(JSON.stringify(legacy))}`)
@@ -76,6 +134,12 @@ module.exports=async (win,api,dialog)=>{
     const recovery=JSON.parse(fs.readFileSync(path.join(dir,fs.readdirSync(dir)[0]),'utf8'))
     assert.deepEqual(recovery.state,JSON.parse(target))
     assert.equal(recovery.startup,false)
+    assert.equal(await transfer('update'),true)
+    const beforeUpdate=fs.readdirSync(dir).find(name=>name.startsWith('Before update '))
+    const savedUpdate=JSON.parse(fs.readFileSync(path.join(dir,beforeUpdate),'utf8'))
+    assert.deepEqual(savedUpdate.state,JSON.parse(source))
+    assert.equal(savedUpdate.startup,true)
+    console.log('Pre-update recovery snapshot passed')
     console.log('Backup, cancellation, damaged input, recovery and full restore passed')
   }finally{
     await js(`localStorage.notch=${JSON.stringify(original)}`)
