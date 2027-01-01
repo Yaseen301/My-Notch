@@ -1,0 +1,13 @@
+.home .habits{width:274px;gap:5px}
+.habit{height:29px;gap:7px}.habit button:first-child{border:1px solid var(--hue);border-radius:50%;width:25px;height:25px;color:var(--hue);background:color-mix(in srgb,var(--hue) 12%,transparent)}.habit button.completed:first-child{background:var(--hue);color:#111}
+.home .useCard, .useCard{display:flex;flex-direction:row;align-items:center;width:400px;gap:13px}
+.useSummary{width:99px;gap:6px}.useSummary strong{font-size:20px;letter-spacing:-.6px}.useSummary button{justify-content:start}
+.apps{width:108px;height:100%;gap:3px}.apps .chip{align-self:flex-end;background:#29e65526}.apps small{white-space:nowrap}.apps .bar{height:2px}.appLine{margin:4px 0;font-size:9.5px}
+.bars{position:relative;align-items:end;height:84px;padding-bottom:15px;margin-top:8px;gap:5px}.bars span{position:absolute;width:100%;border-top:1px dashed #31df6288}
+.bars button{height:100%;flex:1;align-items:end;position:relative}.bars i{width:100%;border-radius:4px;transition:height .3s}.bars small{position:absolute;bottom:-15px}
+.widgets .card.dhikr{gap:3px;padding:10px}
+.settings .card:first-child{gap:6px}
+.screen,.video{flex-direction:column}.detailed{width:100%;flex:1;gap:36px;padding:0 30px 10px}.detailed .apps{width:210px}.detailed .appLine{margin:8px 0;font-size:12px}.detailed .bar{height:4px}.detailed .useSummary{width:155px}.detailed strong{font-size:30px}.detailed .bars{height:120px;gap:13px}.detailed .apps .scroll{height:135px}
+.open.glass #surface:has(main.home){background:linear-gradient(125deg,#102338e8,#1e4257d9)}.glass .home .card{background:#ffffff11}.glass .home :is(.muted,small){color:#ced7df}.glass .home input,.glass .home .prayer:not(.next)>button{background:#ffffff14}
+#videoBox{background:#111;border-radius:12px;justify-content:center}.video .row button{width:20px;height:22px}
+

@@ -1,0 +1,12 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+*.exe
+!src/Windows.exe
+
+# Local test profiles & temporary artifacts
+test-profile/
+fixture-*/
+*.log
+.DS_Store
+Thumbs.db
