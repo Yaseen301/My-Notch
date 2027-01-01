@@ -1,5 +1,6 @@
-// Local recording by Adam-synagda, CC0. https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
-const callAudio=new Audio('prayer-call.ogg')
+// Bundled fallback by Adam-synagda, CC0. https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+const prayerSound=new URLSearchParams(location.search).get('prayerSound')
+const callAudio=new Audio(prayerSound||'prayer-call.ogg')
 const arabicPrayers=['الْفَجْرِ','','الظُّهْرِ','الْعَصْرِ','الْمَغْرِبِ','الْعِشَاءِ']
 let prayerCall=null
 

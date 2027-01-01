@@ -83,7 +83,9 @@ module.exports=async (win,api,dialog)=>{
     await wait(950)
     const capture=async name=>fs.writeFileSync(name+'.png',(await win.webContents.capturePage()).toPNG())
     await capture('call')
-    assert.deepEqual(await js(`[page,callAudio.volume,callAudio.currentTime>0,!callAudio.paused,callAudio.duration>150]`),['prayerCall',.32,true,true,true])
+    const custom=fs.existsSync(path.join(require('electron').app.getPath('userData'),'PrayerCall.mp3'))
+    assert.deepEqual(await js(`[page,callAudio.volume,callAudio.currentTime>0,!callAudio.paused,callAudio.duration>0,callAudio.currentSrc.endsWith('/PrayerCall.mp3')]`),['prayerCall',.32,true,true,true,custom])
+    console.log('Prayer sound',custom?'personal':'bundled',await js('callAudio.duration'),'seconds')
     await js("$('.answer').click()")
     await wait(520)
     await capture('countdown')
@@ -97,6 +99,7 @@ module.exports=async (win,api,dialog)=>{
       await js(`localStorage.removeItem('prayerCall${i}');Date.now=()=>+schedule[${i}].at;prayerKey='';updatePrayer()`)
       assert.equal(await js("prayerCall?.i??null"),i===1?null:i)
       if(i===1)continue
+      assert.deepEqual(await js("[callAudio.currentSrc.endsWith('/PrayerCall.mp3'),callAudio.paused]"),[custom,false])
       if(i===5)break
       await js("$('.later').click();prayerKey='';updatePrayer()")
       assert.deepEqual(await js("[open,callAudio.paused,checks()]"),[false,true,[]])

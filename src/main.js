@@ -196,7 +196,9 @@ app.whenReady().then(async()=>{
   win.webContents.session.setPermissionRequestHandler((wc,permission,callback)=>callback(false))
 
   if(testing){win.webContents.setAudioMuted(true);win.webContents.on('console-message',d=>console.log(d.message))}
-  await win.loadFile(path.join(__dirname,'index.html'))
+  const sound=path.join(app.getPath('userData'),'PrayerCall.mp3')
+  const query=fs.statSync(sound,{throwIfNoEntry:false})?.isFile()?{prayerSound:require('node:url').pathToFileURL(sound).href}:{}
+  await win.loadFile(path.join(__dirname,'index.html'),{query})
   if(testing){
     win.setOpacity(0.01);win.setIgnoreMouseEvents(true);win.showInactive()
     await require('./verify')(win,api,dialog)
