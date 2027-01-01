@@ -29,7 +29,7 @@ Tasks & Kanban · Offline Prayer Times · Screen Time · Pomodoro Timer · Habit
 
 1. [Download My-Notch-Setup.exe](https://github.com/Yaseen301/My-Notch/releases/latest/download/My-Notch-Setup.exe) on your Windows 11 PC.
 2. Double-click the downloaded file. Leave the options as they are, or check **Start My Notch automatically** if you want it to open when you sign in.
-3. Click **Install**, then **Finish**. Move your mouse to the top center of the screen to open the notch.
+3. Click **Next** to install, then **Finish**. Move your mouse to the top center of the screen to open the notch.
 
 Setup chooses the folder and creates a desktop shortcut. No administrator password or extra software is required. Windows may show a warning because the installer is unsigned. Only use a download you trust.
 
